@@ -92,7 +92,7 @@ fieldset{border:0;margin:0;padding:0}.pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick input:checked+span{background:#1f57c8;border-color:#1f57c8;color:#fff}.pick input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
 .ms{background:var(--tint);padding:clamp(18px,2.6vw,34px);display:flex;flex-direction:column;gap:12px}
 .ms h3{font-size:18px}.ms output{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:4px;padding:14px 16px;font-size:15px;line-height:1.5;flex:1}
-.ms .btn{justify-content:center;background:#1f57c8;color:#fff;border:0;width:100%;cursor:pointer;font-size:16px;text-align:center}.ms .btn:hover{background:#17439d}
+.ms .btn[hidden]{display:none}.ms .btn{justify-content:center;background:#1f57c8;color:#fff;border:0;width:100%;cursor:pointer;font-size:16px;text-align:center}.ms .btn:hover{background:#17439d}
 .ms .b3{background:none;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}.ms .b3:hover{background:var(--bg)}
 .ms p{font-size:14px;line-height:1.45;color:var(--soft)}.ms p.ok{color:var(--ink);font-weight:600;font-size:15px}.err{color:var(--red);font-size:15px;font-weight:600;margin-top:6px}
 .or{margin:30px 0 0;font-size:17px;line-height:1.6}.or a{font-weight:600;text-underline-offset:4px;display:inline-block;padding-block:6px}
@@ -152,7 +152,7 @@ dialog button{position:static;color:#fff;font-weight:600;min-height:52px;cursor:
 <div><label for="od">Хэдийд хэрэгтэй вэ? <small>заавал биш</small></label><input type="date" id="od"></div>
 <div><label for="nm">Нэмэлт <small>заавал биш</small></label><textarea id="nm" rows="2" placeholder="Зураг дээр заавал орох газар, нэр, өнгө"></textarea></div>
 </div><div class="ms"><h3>Таны мессеж</h3><output id="ot" for="gz zo hm od nm"></output>
-<a class="btn" id="be" href="mailto:zuraglalstudio@gmail.com">Имэйлээр явуулах</a><button class="btn b3" id="bc" type="button">Мессежийг хуулах</button>
+<a class="btn" id="bs" href="sms:+97690207053" hidden>Утасны мессежээр явуулах</a><a class="btn" id="be" href="mailto:zuraglalstudio@gmail.com">Имэйлээр явуулах</a><button class="btn b3" id="bc" type="button">Мессежийг хуулах</button>
 <p id="st" role="status">Имэйл нээгдэхгүй бол мессежийг хуулаад zuraglalstudio@gmail.com хаягаар илгээгээрэй. Мэдээлэл энэ сайтад хадгалагдахгүй.</p></div></form>
 <p class="or">Шууд холбогдох бол: <a href="tel:+97690207053">9020&nbsp;7053</a>, <a href="mailto:zuraglalstudio@gmail.com">zuraglalstudio@gmail.com</a></p>
 <p class="no">Кадастр, газрын хил, барилгын зөвшөөрлийн зураг хийдэггүй. Түүнийг тусгай зөвшөөрөлтэй байгууллага гүйцэтгэнэ.</p></div></section>
@@ -174,12 +174,14 @@ $('od').min=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(d
 const land=()=>fm.querySelector('[name=zv]:checked').value==='Нутгийн гадарга';
 const text=()=>{const L=['Сайн байна уу. Газрын зураг захиалмаар байна.','','Газар: '+($('gz').value.trim()||'…'),'Загвар: '+fm.querySelector('[name=zv]:checked').value,...(land()?['Сонголт: '+$('so').value]:[]),'Ашиглах зорилго: '+$('zo').value,'Хэмжээ: '+$('hm').value];
 if($('od').value)L.push('Хэрэгтэй өдөр: '+$('od').value.replaceAll('-','.'));if($('nm').value.trim())L.push('Нэмэлт: '+$('nm').value.trim());return L.join('\n')};
-const show=()=>{$('sw').hidden=!land();const t=text();$('ot').textContent=t;$('be').href='mailto:zuraglalstudio@gmail.com?subject='+encodeURIComponent('Газрын зургийн захиалга'+($('gz').value.trim()?': '+$('gz').value.trim():''))+'&body='+encodeURIComponent(t.replaceAll('\n','\r\n'))};
+const ph=matchMedia('(pointer: coarse)').matches,sms=()=>{const e=t=>t.replace(/[.\s]+$/,'')+'.',L=['Сайн байна уу. Газрын зураг захиалъя.',e($('gz').value.trim()||'…'),land()?e($('so').value):e('Загвар: '+fm.querySelector('[name=zv]:checked').value.toLowerCase()),e($('hm').value+', '+$('zo').value.toLowerCase())];if($('od').value)L.push('Хэрэгтэй өдөр '+$('od').value.replaceAll('-','.')+'.');if($('nm').value.trim())L.push(e($('nm').value.trim()));return L.join(' ')};
+if(ph){$('bs').hidden=false;$('be').classList.add('b3');$('st').textContent='Мессеж нээгдэхгүй бол хуулаад 9020\u00a07053 дугаарт явуулаарай. Мэдээлэл энэ сайтад хадгалагдахгүй.'}
+const show=()=>{$('bs').href='sms:+97690207053'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(sms());$('sw').hidden=!land();const t=text();$('ot').textContent=ph?sms():t;$('be').href='mailto:zuraglalstudio@gmail.com?subject='+encodeURIComponent('Газрын зургийн захиалга'+($('gz').value.trim()?': '+$('gz').value.trim():''))+'&body='+encodeURIComponent(t.replaceAll('\n','\r\n'))};
 const need=e=>{if($('gz').value.trim())return false;e.preventDefault();$('er').hidden=false;$('gz').focus();return true};
 fm.addEventListener('input',()=>{if($('gz').value.trim())$('er').hidden=true;show()});
 fm.addEventListener('submit',e=>e.preventDefault());
-$('be').addEventListener('click',need);
-$('bc').addEventListener('click',e=>{if(need(e))return;const s=$('st');s.className='ok';const no=()=>{s.textContent='Дээрх мессежийг гараар хуулаарай.'};if(navigator.clipboard)navigator.clipboard.writeText(text()).then(()=>{s.textContent='Мессеж хуулагдлаа.'},no);else no()});
+$('be').addEventListener('click',need);$('bs').addEventListener('click',need);
+$('bc').addEventListener('click',e=>{if(need(e))return;const s=$('st');s.className='ok';const no=()=>{s.textContent='Дээрх мессежийг гараар хуулаарай.'};if(navigator.clipboard)navigator.clipboard.writeText(ph?sms():text()).then(()=>{s.textContent='Мессеж хуулагдлаа.'},no);else no()});
 const qs=new URLSearchParams(location.search),pre=qs.get('gazar'),tu={tanai:0,belen:1,baiguullaga:2}[qs.get('turul')];if(pre)$('gz').value=pre.slice(0,120);if(tu!=null)$('so').selectedIndex=tu;if(qs.get('zagvar')==='bairshil')fm.querySelector('[value="Байршлын зураг"]').checked=true;
 show();
 }
