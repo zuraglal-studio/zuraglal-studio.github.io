@@ -177,6 +177,7 @@ fm.addEventListener('submit',e=>e.preventDefault());
 $('be').addEventListener('click',need);
 $('bm').addEventListener('click',e=>{if(need(e))return;const s=$('st');const done=()=>{s.className='ok';s.textContent='Мессеж хуулагдлаа. Нээгдсэн чатад буулгаад илгээгээрэй.'},no=()=>{s.className='ok';s.textContent='Дээрх мессежийг гараар хуулж, чатад илгээгээрэй.'};
 if(navigator.clipboard)navigator.clipboard.writeText(text()).then(done,no);else no()});
+const pre=new URLSearchParams(location.search).get('gazar');if(pre)$('gz').value=pre.slice(0,120);
 show();
 }
 </script>
