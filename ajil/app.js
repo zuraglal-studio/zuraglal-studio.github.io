@@ -1,7 +1,9 @@
 {
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData),vs=document.querySelectorAll('video');
-if(still||!('IntersectionObserver' in window))vs.forEach(v=>v.controls=true);
-else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const p=e.target.play();if(p)p.catch(()=>{e.target.controls=true})}else e.target.pause()}),{threshold:.3});vs.forEach(v=>{v.muted=true;io.observe(v)})}
+const load=v=>v.L||(v.L=fetch(v.dataset.v).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{v.src=v.dataset.v}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
+if(!('IntersectionObserver' in window))vs.forEach(v=>{v.controls=true;load(v)});
+else{const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;v.on=e.isIntersecting;if(!v.on){v.pause();return}load(v).then(()=>{if(still||!v.on)return;const p=v.play();if(p)p.catch(()=>{if(v.on)v.controls=true})})}),{threshold:.3});vs.forEach(v=>{v.muted=true;v.controls=still;io.observe(v)})}
 const fm=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f').replace('-','−');
 document.querySelectorAll('.ch[data-c]').forEach(box=>{
 const c=JSON.parse(box.dataset.c),NS='http://www.w3.org/2000/svg',el=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
