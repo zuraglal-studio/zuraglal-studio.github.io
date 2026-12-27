@@ -102,8 +102,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 20px;grid-column:1}footer nav a{lin
 .src{grid-column:2;grid-row:1/3;line-height:1.5}
 dialog{border:0;padding:0;background:#0b111c;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;overflow:auto}
 dialog::backdrop{background:#0b111c}
-dialog img{width:auto;max-width:100%;max-height:calc(100dvh - 60px);margin:auto;object-fit:contain}
-dialog button{position:static;color:#fff;font-weight:600;min-height:52px;cursor:pointer;text-align:center}
+dialog[open]{display:grid;place-items:center;padding:14px 150px}
+dialog img{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 28px);object-fit:contain;cursor:zoom-out}
+dialog button{position:fixed;top:16px;right:16px;display:flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:54px;padding:0 22px 0 18px;background:#fff;color:#111b2e;font-weight:600;font-size:18px;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.45);cursor:pointer}
+dialog button:hover{background:#dfeafc}dialog button svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none}
+@media(max-width:900px){dialog[open]{padding:12px 10px calc(94px + env(safe-area-inset-bottom,0px))}dialog img{max-height:calc(100dvh - 106px - env(safe-area-inset-bottom,0px))}dialog button{top:auto;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));min-height:58px}}
 @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1}.hero figure::before{background:linear-gradient(0deg,#070b14,#070b1400 14%)}.hero>div{padding-right:max(5vw,16px);padding-block:14px 34px}.hero h1{font-size:clamp(32px,5vw,46px)}.hero figcaption{position:relative;right:0;bottom:0;padding:4px 0 0 max(5vw,16px)}.flood .in{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:28px}dl{gap:12px;margin:22px 0 14px}dt{font-size:26px}dd{font-size:14px}footer .in{grid-template-columns:minmax(0,1fr)}.src{grid-column:1;grid-row:auto}.reel{grid-template-columns:repeat(5,min(62vw,232px));overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px);gap:14px;padding-bottom:10px}.reel figure{scroll-snap-align:start}.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.order ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.sm .in,form,.about .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.fl>.h{grid-column:1/-1}}
@@ -160,7 +163,7 @@ dialog button{position:static;color:#fff;font-weight:600;min-height:52px;cursor:
 <footer><div class="in"><a class="brand" href="#top"><svg aria-hidden="true"><use href="#lg"/></svg>Зураглал Studio</a>
 <nav aria-label="Доод цэс"><a href="sum/">Сумаа ол</a><a href="ajil/selbe/">Сэлбийн үер</a><a href="ajil/dulaan/">ДЦС-4</a><a href="ajil/tuul/">Байршлын зураг</a><a href="#ajil">Ажлууд</a><a href="#zagvar">Загвар</a><a href="#tuhai">Тухай</a><a href="#zahialga">Захиалга</a><a href="https://www.facebook.com/profile.php?id=61597523837034" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/zuraglal_s/" target="_blank" rel="noopener">Instagram</a><a href="tel:+97690207053">9020&nbsp;7053</a><a href="mailto:zuraglalstudio@gmail.com">zuraglalstudio@gmail.com</a><a href="en/" lang="en">English</a></nav>
 <p class="src">Мэдээллийн эх сурвалж: барилга, зам © OpenStreetMap contributors. Өндөр © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, Copernicus хөтөлбөр, Европын холбоо, ESA. Салхи: ERA5, Copernicus. Хиймэл дагуул: NASA Terra, ESA WorldCover. Ой: Мэрилэндийн их сургууль. Хүн ам, үнэ, цалин: Үндэсний статистикийн хороо, WorldPop. Цаг уур: Дэлхийн цаг уурын байгууллага. Рельеф: Natural Earth. Зочны тоог Cloudflare-ийн тоолуураар нэргүй тоолно.</p></div></footer>
-<dialog id="dz" aria-label="Томруулсан зураг"><button type="button" id="dc">Хаах</button><img id="di" src="hero.jpg" alt=""></dialog>
+<dialog id="dz" aria-label="Томруулсан зураг"><button type="button" id="dc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg>Хаах</button><img id="di" src="hero.jpg" alt=""></dialog>
 <script>
 {
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData),vs=document.querySelectorAll('video');if(innerWidth<760)vs[0].dataset.v='hero-s.mp4';
@@ -169,8 +172,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preve
 if(!('IntersectionObserver' in window))vs.forEach(v=>{v.controls=true;load(v)});
 else{const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;v.on=e.isIntersecting;if(!v.on){v.pause();return}load(v).then(()=>{if(still||!v.on)return;const p=v.play();if(p)p.catch(()=>{if(v.on)v.controls=true})})}),{threshold:.3});vs.forEach(v=>{v.muted=true;v.controls=still;io.observe(v)})}
 const dz=document.getElementById('dz'),di=document.getElementById('di');
-document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{di.src=b.dataset.z;di.alt=b.querySelector('img').alt;dz.showModal()}));
-document.getElementById('dc').addEventListener('click',()=>dz.close());di.addEventListener('click',()=>dz.close());
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{di.src=b.dataset.z;di.alt=b.querySelector('img').alt;dz.showModal();try{history.pushState({z:1},'')}catch(e){}}));
+document.getElementById('dc').addEventListener('click',()=>dz.close());dz.addEventListener('click',e=>{if(e.target===dz||e.target===di)dz.close()});
+dz.addEventListener('close',()=>{if(history.state&&history.state.z)history.back()});addEventListener('popstate',()=>{if(dz.open)dz.close()});
 const $=i=>document.getElementById(i),fm=$('fm'),day=new Date();
 $('od').min=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
 const land=()=>fm.querySelector('[name=zv]:checked').value==='Нутгийн гадарга';
